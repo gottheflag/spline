@@ -1,0 +1,83 @@
+{
+	"name": "@gottheflag/spline",
+	"version": "0.1.0",
+	"description": "Easing functions, CSS cubic Bézier authoring and an interactive easing graph editor.",
+	"keywords": [
+		"easing",
+		"cubic-bezier",
+		"bezier",
+		"animation",
+		"motion",
+		"timing-function",
+		"css",
+		"graph",
+		"editor"
+	],
+	"license": "Apache-2.0",
+	"author": {
+		"name": "GTF",
+		"url": "https://gottheflag.sa",
+		"email": "dev@gottheflag.sa"
+	},
+	"homepage": "https://github.com/gottheflag/spline#readme",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/gottheflag/spline"
+	},
+	"bugs": {
+		"url": "https://github.com/gottheflag/spline/issues"
+	},
+	"type": "module",
+	"sideEffects": [
+		"*.css"
+	],
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"style": "./src/style.css",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"require": "./dist/index.cjs"
+		},
+		"./style.css": "./src/style.css",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"src/style.css",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"build": "tsup",
+		"dev": "tsup --watch",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:package": "node ./tests/package-smoke.mjs",
+		"check": "pnpm typecheck && pnpm test && pnpm build && pnpm test:package",
+		"prepack": "pnpm build",
+		"playground": "vite --config ./playground/vite.config.ts"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"packageManager": "pnpm@11.25.0",
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@gottheflag/lifecycle": "^0.3.0"
+	},
+	"devDependencies": {
+		"@gottheflag/nova": "0.1.0-beta.4",
+		"@gottheflag/ui": "0.1.0-beta.2",
+		"jsdom": "^26.1.0",
+		"tsup": "^8.5.1",
+		"typescript": "^6.0.3",
+		"vite": "^8.1.2",
+		"vitest": "^4.1.7"
+	}
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="color-scheme" content="light dark" />
+	<title>Spline graph editor</title>
+	<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<div>
+				<strong>Spline</strong>
+				<span>Graph editor</span>
+			</div>
+		</div>
+
+		<div class="theme-switcher" aria-label="Theme">
+			<button class="ui-sm ui-ghost" value="theme:light" type="button">Light</button>
+			<button class="ui-sm ui-ghost" value="theme:dark" type="button">Dark</button>
+			<button class="ui-sm ui-ghost" value="theme:system" type="button">System</button>
+		</div>
+	</header>
+
+	<main class="workspace">
+		<section class="canvas-panel" aria-label="Curve editor">
+			<div class="canvas-toolbar">
+				<div>
+					<span class="eyebrow">Easing curve</span>
+					<h1 id="curve-name">Cubic Bezier</h1>
+				</div>
+				<div class="playback-controls">
+					<label class="playback-loop"><input id="loop" type="checkbox" /><span>Loop</span></label>
+					<button id="play" class="ui-sm" type="button">Play</button>
+					<button id="pause" class="ui-sm ui-outline" type="button">Pause</button>
+					<button id="stop" class="ui-sm ui-ghost" type="button">Stop</button>
+				</div>
+			</div>
+
+			<div id="graph" class="graph-host"></div>
+
+			<div class="scrubber">
+				<input id="progress" type="range" min="0" max="1" step="0.001" value="0" aria-label="Preview progress" />
+				<output id="progress-output" for="progress">0%</output>
+			</div>
+
+			<div class="motion-preview" aria-label="Motion preview">
+				<div class="motion-preview__track">
+					<span id="preview-dot" class="motion-preview__dot"></span>
+				</div>
+			</div>
+
+			<p class="hint">Drag the two handles. Hold <kbd>Alt</kbd> to bypass snapping. Focus a handle and use arrow keys for precise edits.</p>
+		</section>
+
+		<aside class="inspector" aria-label="Graph inspector">
+			<section class="inspector__section">
+				<label class="field">
+					<span>Preset</span>
+					<select id="preset">
+						<option value="custom">Custom cubic Bezier</option>
+						<option value="linear">Linear</option>
+						<optgroup label="Sine">
+							<option value="sine.in">In</option>
+							<option value="sine.out">Out</option>
+							<option value="sine.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Quadratic">
+							<option value="quadratic.in">In</option>
+							<option value="quadratic.out">Out</option>
+							<option value="quadratic.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Cubic">
+							<option value="cubic.in">In</option>
+							<option value="cubic.out">Out</option>
+							<option value="cubic.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Quartic">
+							<option value="quartic.in">In</option>
+							<option value="quartic.out">Out</option>
+							<option value="quartic.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Quintic">
+							<option value="quintic.in">In</option>
+							<option value="quintic.out">Out</option>
+							<option value="quintic.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Exponential">
+							<option value="exponential.in">In</option>
+							<option value="exponential.out">Out</option>
+							<option value="exponential.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Circular">
+							<option value="circular.in">In</option>
+							<option value="circular.out">Out</option>
+							<option value="circular.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Back">
+							<option value="back.in">In</option>
+							<option value="back.out">Out</option>
+							<option value="back.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Elastic">
+							<option value="elastic.in">In</option>
+							<option value="elastic.out">Out</option>
+							<option value="elastic.inOut">In out</option>
+						</optgroup>
+						<optgroup label="Bounce">
+							<option value="bounce.in">In</option>
+							<option value="bounce.out">Out</option>
+							<option value="bounce.inOut">In out</option>
+						</optgroup>
+					</select>
+				</label>
+			</section>
+
+			<section class="inspector__section">
+				<div class="section-heading">
+					<strong>Control points</strong>
+					<span id="editable-state">Editable</span>
+				</div>
+				<div class="control-grid">
+					<label class="field"><span>X1</span><input id="x1" type="number" step="0.01" min="0" max="1" /></label>
+					<label class="field"><span>Y1</span><input id="y1" type="number" step="0.01" /></label>
+					<label class="field"><span>X2</span><input id="x2" type="number" step="0.01" min="0" max="1" /></label>
+					<label class="field"><span>Y2</span><input id="y2" type="number" step="0.01" /></label>
+				</div>
+			</section>
+
+			<section class="inspector__section settings-grid">
+				<label class="toggle"><input id="snap" type="checkbox" checked /><span>Snap to grid</span></label>
+				<label class="toggle"><input id="labels" type="checkbox" checked /><span>Labels</span></label>
+				<label class="field">
+					<span>Grid step</span>
+					<select id="grid-step">
+						<option value="0.01">0.01</option>
+						<option value="0.025">0.025</option>
+						<option value="0.05" selected>0.05</option>
+						<option value="0.1">0.10</option>
+					</select>
+				</label>
+				<label class="field">
+					<span>Duration</span>
+					<input id="duration" type="number" min="100" step="100" value="1000" />
+				</label>
+			</section>
+
+			<section class="inspector__section output-section">
+				<div class="section-heading">
+					<strong>Value</strong>
+					<button id="copy" class="ui-xs ui-ghost" type="button">Copy</button>
+				</div>
+				<div class="output-row">
+					<span>CSS</span>
+					<code id="css-output">—</code>
+				</div>
+				<div class="output-row">
+					<span>Spline</span>
+					<code id="js-output">—</code>
+				</div>
+			</section>
+		</aside>
+	</main>
+
+	<script type="module" src="./index.ts"></script>
+</body>
+</html>

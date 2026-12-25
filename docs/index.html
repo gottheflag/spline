@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="color-scheme" content="light dark" />
+	<title>Spline — easing and graph editor</title>
+	<link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+	<header class="nav">
+		<a class="brand" href="#top">Spline</a>
+		<nav aria-label="Documentation">
+			<a href="#easing">Easing</a>
+			<a href="#graph">Graph</a>
+			<a href="#events">Events</a>
+			<a href="#theme">Theme</a>
+		</nav>
+	</header>
+
+	<main id="top">
+		<section class="hero">
+			<div class="hero__copy">
+				<p class="eyebrow">@gottheflag/spline</p>
+				<h1>Shape motion without fighting the tooling.</h1>
+				<p class="lead">Callable easing functions, editable CSS cubic Beziers, and a productive graph editor with snapping, labels, overshoot ranges, and playback.</p>
+				<pre><code>import { Graph, Motion } from "@gottheflag/spline";
+import "@gottheflag/spline/style.css";
+
+const graph = Graph("#graph");</code></pre>
+			</div>
+
+			<div class="demo" id="demo">
+				<div class="demo__heading">
+					<div>
+						<span class="demo__eyebrow">Live editor</span>
+						<strong>Drag the handles</strong>
+					</div>
+					<code id="demo-css">cubic-bezier(0.65, 0, 0.35, 1)</code>
+				</div>
+
+				<svg id="demo-graph" class="demo__graph" viewBox="0 0 320 240" role="img" aria-label="Interactive cubic Bezier graph">
+					<g class="demo-grid" aria-hidden="true">
+						<path d="M20 40H300M20 80H300M20 120H300M20 160H300M20 200H300" />
+						<path d="M20 20V220M90 20V220M160 20V220M230 20V220M300 20V220" />
+					</g>
+					<path id="demo-handles" class="demo-handle-lines" d="" />
+					<path id="demo-curve" class="demo-curve" d="" />
+					<circle class="demo-anchor" cx="20" cy="200" r="5" />
+					<circle class="demo-anchor" cx="300" cy="40" r="5" />
+					<circle id="demo-control-1" class="demo-control" data-control="first" tabindex="0" r="8" aria-label="First control point" />
+					<circle id="demo-control-2" class="demo-control" data-control="second" tabindex="0" r="8" aria-label="Second control point" />
+				</svg>
+
+				<div class="demo__motion" aria-label="Continuously looping easing preview">
+					<div class="demo__track"><span class="demo__dot"></span></div>
+					<span>Continuous motion preview</span>
+				</div>
+			</div>
+		</section>
+
+		<section id="easing">
+			<p class="section-kicker">01 · Easing</p>
+			<h2>Functions first.</h2>
+			<p>Easings are callable values, so they work anywhere a <code>(progress) =&gt; value</code> callback works.</p>
+			<pre><code>Motion.linear(0.5);
+Motion.quartic.inOut(0.5);
+Motion.elastic.out(0.5);
+Motion.bounce.inOut(0.5);</code></pre>
+
+			<h3>Custom cubic Bezier</h3>
+			<pre><code>const easing = Motion.bezier(0.42, 0, 0.58, 1);
+
+easing(0.5);
+easing.css;    // cubic-bezier(0.42, 0, 0.58, 1)
+easing.bezier; // { x1, y1, x2, y2 }</code></pre>
+		</section>
+
+		<section id="graph">
+			<p class="section-kicker">02 · Graph</p>
+			<h2>Useful before configuration.</h2>
+			<p>The defaults include an editable curve, grid, snapping, labels, crosshair, and preview marker. Assigning a new easing through the API automatically resynchronizes the auto-range and grid.</p>
+			<pre><code>const graph = Graph("#graph", {
+	value: Motion.bezier(0.65, 0, 0.35, 1),
+	snap: true,
+	grid: { step: 0.05, major: 0.25 },
+	labels: true,
+	range: "auto",
+});
+
+graph.value = Motion.back.out;</code></pre>
+
+			<div class="features">
+				<div><strong>Author</strong><span>Drag handles, snap to grid, or nudge with arrow keys.</span></div>
+				<div><strong>Inspect</strong><span>Crosshair follows the pointer and the control point you are moving.</span></div>
+				<div><strong>Preview</strong><span>Scrub with <code>graph.progress</code> or use play, pause, resume, and stop.</span></div>
+				<div><strong>Own safely</strong><span>DOM listeners, animation frames, events, and teardown live under Lifecycle.</span></div>
+			</div>
+		</section>
+
+		<section id="events">
+			<p class="section-kicker">03 · Events</p>
+			<h2>Live edits and committed edits stay separate.</h2>
+			<p><code>input</code> is ideal for live preview. <code>change</code> is the committed edit. <code>end</code> fires only after playback reaches its natural endpoint, which makes looping straightforward.</p>
+			<pre><code>graph.on("input", ({ css }) =&gt; preview(css));
+graph.on("change", ({ value }) =&gt; save(value));
+
+graph.on("end", () =&gt; {
+	graph.play(); // loop
+});</code></pre>
+		</section>
+
+		<section id="theme">
+			<p class="section-kicker">04 · Theme</p>
+			<h2>Fits the surface it lands on.</h2>
+			<p>The bundled stylesheet consumes <code>@gottheflag/ui</code> variables when present and falls back to native system colors.</p>
+			<pre><code>.my-editor {
+	--spline-accent: #c84548;
+	--spline-bg: var(--ui-surface, Canvas);
+	--spline-fg: var(--ui-fg, CanvasText);
+}</code></pre>
+		</section>
+	</main>
+
+	<footer>Apache 2.0 · GTF</footer>
+	<script src="./assets/docs.js" defer></script>
+</body>
+</html>
